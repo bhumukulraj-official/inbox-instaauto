@@ -1,6 +1,6 @@
 # Product requirements — InstaAuto DM
 
-Status: approved for build. Budget envelope: ₹8,000.
+Status: approved for build. Budget envelope: ₹26,500.
 
 ## Business problem
 Brands manually DM every commenter. The original business claims are supplied assumptions, not independently validated market statistics.

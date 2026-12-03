@@ -23,8 +23,8 @@ If someone comments "PRICE" -> auto DM + collect phone -> Sheets.
 - **F4:** Collect explicit contact consent and export leads to Sheets.
 
 ## Budget the request would carry
-- Proposed: ₹8,000
-- Same amount in paise for `POST /requests`: 800000
+- Proposed: ₹26,500
+- Same amount in paise for `POST /requests`: 2650000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set
