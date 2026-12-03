@@ -14,7 +14,7 @@
   "request": {
     "title": "InstaAuto DM - Instagram Lead Closer",
     "description": "Brands manually DM every commenter. The original business claims are supplied assumptions, not independently validated market statistics.",
-    "buildConcept": "If someone comments \"PRICE\" -> auto DM + collect phone -> Sheets.",
+    "buildConcept": "one approved Instagram account matches a comment keyword, sends one policy-permitted DM, collects consent, stores the lead and exports CSV. Google Sheets is a later priced phase.",
     "intendedBuyer": "D2C / Fashion Boutique",
     "clientAccount": null,
     "category": "marketing",
@@ -27,10 +27,10 @@
       "flexible": false
     },
     "requirements": [
-      "F1: Connect one approved Instagram business account with verified webhook and required Meta permissions.",
-      "F2: Match a configured comment keyword with duplicate-event protection.",
-      "F3: Send one policy-permitted DM gated by explicit consent, approved template, messaging window and rate limits.",
-      "F4: Store the consented lead in the app and export approved fields to CSV with an audit record."
+      "F1: One approved Instagram business account with required Meta permissions and verified webhook.",
+      "F2: One configured comment-keyword match with duplicate-event protection.",
+      "F3: One policy-permitted DM per eligible comment, gated by explicit consent, approved template, messaging window and rate limits, with provider status and blocked/retry evidence.",
+      "F4: Consented lead storage in the app and CSV export of approved lead/contact/consent/source/DM fields with an export audit record."
     ],
     "timeline": null
   },

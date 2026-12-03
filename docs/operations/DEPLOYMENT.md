@@ -1,4 +1,4 @@
-# Deployment, integrations and operations — InstaAuto-DM
+# Deployment, integrations and operations — InstaAuto DM
 
 Status: **proposed runbook, not a record of an existing deployment**. No source repository, host, Meta app, database or production URL exists yet. Runtime: one Next.js full-stack application with one Meta/Instagram integration, a bounded DM worker and PostgreSQL. Exact commands and variable names below are proposed and must be pinned to the implementation at M1.
 

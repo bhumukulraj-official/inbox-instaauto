@@ -14,15 +14,15 @@ InstaAuto DM - Instagram Lead Closer
 Brands manually DM every commenter. The original business claims are supplied assumptions, not independently validated market statistics.
 
 ## Build concept
-If someone comments "PRICE" -> auto DM + collect phone -> Sheets.
+one approved Instagram account matches a comment keyword, sends one policy-permitted DM, collects consent, stores the lead and exports CSV. Google Sheets is a later priced phase.
 
 **Delivery review (proposed, not client-approved):** the ₹26,500 pilot delivers one approved Instagram business account, keyword matching, one policy-permitted DM with explicit contact consent, app-held leads and CSV export. Direct Google Sheets export is a later priced phase and requires written client re-scope, provider contract and revised acceptance.
 
 ## Requirements
-- **F1:** Connect one approved Instagram business account with verified webhook and required Meta permissions.
-- **F2:** Match a configured comment keyword with duplicate-event protection.
-- **F3:** Send one policy-permitted DM gated by explicit consent, approved template, messaging window and rate limits.
-- **F4:** Store the consented lead in the app and export approved fields to CSV with an audit record.
+- **F1:** One approved Instagram business account with required Meta permissions and verified webhook.
+- **F2:** One configured comment-keyword match with duplicate-event protection.
+- **F3:** One policy-permitted DM per eligible comment, gated by explicit consent, approved template, messaging window and rate limits, with provider status and blocked/retry evidence.
+- **F4:** Consented lead storage in the app and CSV export of approved lead/contact/consent/source/DM fields with an export audit record.
 
 ## Budget the request would carry
 - Proposed: ₹26,500

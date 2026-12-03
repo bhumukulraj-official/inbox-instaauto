@@ -1,4 +1,4 @@
-# Handover — InstaAuto-DM
+# Handover — InstaAuto DM
 
 **Handover checklist. No delivery, payment, source transfer or client acceptance has occurred.** Budget: ₹26,500 provisional, not proof of paid work.
 
