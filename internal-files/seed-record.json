@@ -27,10 +27,10 @@
       "flexible": false
     },
     "requirements": [
-      "F1: Connect one approved Instagram business account.",
-      "F2: Match a configured comment keyword.",
-      "F3: Send one policy-permitted response/DM.",
-      "F4: Collect explicit contact consent and export leads to Sheets."
+      "F1: Connect one approved Instagram business account with verified webhook and required Meta permissions.",
+      "F2: Match a configured comment keyword with duplicate-event protection.",
+      "F3: Send one policy-permitted DM gated by explicit consent, approved template, messaging window and rate limits.",
+      "F4: Store the consented lead in the app and export approved fields to CSV with an audit record."
     ],
     "timeline": null
   },
@@ -84,7 +84,7 @@
     "revisionsIncluded": null,
     "requiresContract": null,
     "validUntil": null,
-    "excludedScope": "Full sales CRM, bulk DMs, unsupported account types, conversion guarantee. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
+    "excludedScope": "Google Sheets adapter, multi-account behavior, bulk DMs, full sales CRM, unsupported account types and conversion guarantees. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
   },
   "delivery": {
     "status": "not_started",
@@ -107,14 +107,16 @@
       {
         "id": "M3",
         "name": "M3 — handover",
-        "evidence": "Acceptance tests, repository/export, deployment instructions and restore evidence",
+        "evidence": "Acceptance tests, repository/export, deployment instructions, provider/lead/CSV and restore evidence",
         "clientApproval": "Named signatory records final acceptance",
         "status": "pending"
       }
     ],
     "goNoGo": [
-      "Meta messaging windows and permission limits are hard gates.",
-      "No scraping login credentials or unsolicited bulk messaging."
+      "Meta messaging windows and permission limits are hard gates. No scraping login credentials or unsolicited bulk messaging.",
+      "No DM is marked sent without provider evidence; worker cannot override consent or policy.",
+      "Duplicate comment events and retries must not create duplicate DMs or leads.",
+      "CSV is the only export; Google Sheets requires a later written change request."
     ],
     "repositoryUrl": null,
     "deploymentUrl": null,

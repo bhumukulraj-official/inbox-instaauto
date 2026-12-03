@@ -16,11 +16,13 @@ Brands manually DM every commenter. The original business claims are supplied as
 ## Build concept
 If someone comments "PRICE" -> auto DM + collect phone -> Sheets.
 
+**Delivery review (proposed, not client-approved):** the ₹26,500 pilot delivers one approved Instagram business account, keyword matching, one policy-permitted DM with explicit contact consent, app-held leads and CSV export. Direct Google Sheets export is a later priced phase and requires written client re-scope, provider contract and revised acceptance.
+
 ## Requirements
-- **F1:** Connect one approved Instagram business account.
-- **F2:** Match a configured comment keyword.
-- **F3:** Send one policy-permitted response/DM.
-- **F4:** Collect explicit contact consent and export leads to Sheets.
+- **F1:** Connect one approved Instagram business account with verified webhook and required Meta permissions.
+- **F2:** Match a configured comment keyword with duplicate-event protection.
+- **F3:** Send one policy-permitted DM gated by explicit consent, approved template, messaging window and rate limits.
+- **F4:** Store the consented lead in the app and export approved fields to CSV with an audit record.
 
 ## Budget the request would carry
 - Proposed: ₹26,500

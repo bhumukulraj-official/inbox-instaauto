@@ -1,39 +1,50 @@
 # Architecture — InstaAuto DM
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹26,500 bounded pilot. No source code, migrations or runtime behavior is claimed to exist. Explicit decisions are in `ADR.md`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹26,500 envelope realistic. The list originally suggests: `Node.js, Instagram Graph API, Next.js, Google Sheets API`. Select maintained supported versions during implementation; do not freeze Next.js 14 or particular AI model names merely because the idea list mentions them.
 
-Modules: identity/configuration → comment, lead, dm → provider adapters → audit/error handling. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack application with server-side domain modules and one Meta/Instagram integration.** Modules: operator identity/account connection → verified comment webhook → keyword match → consent/policy/window/rate gate → queued DM/status → consented lead storage → CSV export → audit/error handling. Every mutation passes server-side validation and business-scope authorization.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: verified comment event → deduplicated comment → keyword match → policy/window/consent check → idempotent outbound job → provider status → consented lead → CSV export. Provider work is queued with bounded retries; export is synchronous for the approved lead volume. A provider or policy block leaves visible state and never false success.
 
-## Conceptual data model
-- `Comment(providerId,keywordMatch)`
-- `Lead(contact,consentAt,source)`
-- `OutboundMessage(commentId,providerId,status)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `InstagramAccount(id,businessId,providerAccountId,tokenRef,permissions,status,connectedAt)` — Operator read/write; Worker read. Unique approved account per business.
+- `Comment(id,businessId,accountId,providerCommentId,providerEventId,text,matchedRuleId,status,receivedAt)` — Operator read; Worker create/update. Unique provider event/comment ID.
+- `OutboundMessage(id,commentId,templateVersion,idempotencyKey,providerMessageId,status,attempts,nextAttemptAt,sanitizedError)` — Operator read/retry; Worker create/update. Unique idempotency key.
+- `Consent(id,businessId,leadId,textVersion,grantedAt,evidence)` — Operator read; Worker create from approved interaction. Required before contact storage/export.
+- `Lead(id,businessId,commentId,contact,consentId,source,dmStatus,createdAt)` — Operator read/export; Worker create; Commenter no app access.
+- `ExportBatch(id,businessId,filters,status,rowCount,checksum,createdBy,createdAt)` — Operator read/create; Worker render/update.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Operator read; service append. Redact tokens and raw provider payloads.
+
+All entities carry stable IDs, business scope and created/updated timestamps. Foreign keys prevent cross-account/comment/lead relationships. Consent is required before contact fields are stored/exported. Exact indexes/retention are implemented after IG-01 to IG-06 close.
 
 ## State flow and invariants
+
 `received → matched → policy_checked → sent_or_blocked → lead_saved`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+- Verified comment event creates `received`; duplicate provider event/comment IDs do not create another record.
+- Keyword match: `received → matched`; no match ends as `unmatched` without a DM.
+- Policy/window/consent check: `matched → policy_checked`; failure moves to `sent_or_blocked` with a blocked reason and no provider call.
+- Provider acceptance: `policy_checked → sent_or_blocked` with sent status; transient failure is retryable; permanent failure is blocked/reviewed.
+- Consented lead persistence: `sent_or_blocked → lead_saved` only when approved consent exists; export does not change DM state.
+
+Reject actions that do not apply to the current state and use version/transaction guards on competing mutations. Replaying a provider event or DM job must not duplicate an external effect. No preview or export sends a DM.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-business scope. Every account, comment, message, consent, lead and export query checks business ownership; no public lead dashboard.
+- Use maintained operator auth with secure sessions. Worker may match/check/send but cannot change configuration or override consent/policy. Commenters have no app access.
+- Verify Meta webhook signatures over the required raw payload, reject stale/replayed events when supported, and persist before acknowledging. Rate-limit public entry points.
+- Store tokens server-side as encrypted secret references and rotate at handover. Validate account IDs, comment text, keyword/template and export filters; escape CSV formula prefixes.
+- Require explicit consent before contact storage/export and honor retention. Use test accounts/synthetic commenters until production approval; logs/exports redact tokens and unapproved contact fields.
 
 ## Product-specific safety / design decisions
-- Meta messaging windows and permission limits are hard gates.
-- No scraping login credentials or unsolicited bulk messaging.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- Meta messaging windows and permissions are hard gates; no scraping or unsolicited bulk messaging.
+- No DM is marked sent without provider evidence; worker cannot override consent/policy.
+- Duplicate comment events and retries are idempotent.
+- CSV replaces Google Sheets in the pilot; Sheets is a later-phase decision.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `ADR.md`.

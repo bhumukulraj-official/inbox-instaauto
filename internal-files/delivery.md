@@ -9,11 +9,13 @@ Current description: proposed InstaAuto DM pilot for D2C / Fashion Boutique
 |---|---|---|---|
 | M1 — scope feasibility | F1 inputs, sample data, access/permissions and provider sandbox success | Owner approves bounded scope and baseline fixtures | pending |
 | M2 — reviewable pilot | Demonstrate F1–F4 and failure handling on staging | Owner reviews artifacts and requests in-scope corrections | pending |
-| M3 — handover | Acceptance tests, repository/export, deployment instructions and restore evidence | Named signatory records final acceptance | pending |
+| M3 — handover | Acceptance tests, repository/export, deployment instructions, provider/lead/CSV and restore evidence | Named signatory records final acceptance | pending |
 
 ## Go / no-go
-- Meta messaging windows and permission limits are hard gates.
-- No scraping login credentials or unsolicited bulk messaging.
+- Meta messaging windows and permission limits are hard gates. No scraping login credentials or unsolicited bulk messaging.
+- No DM is marked sent without provider evidence; worker cannot override consent or policy.
+- Duplicate comment events and retries must not create duplicate DMs or leads.
+- CSV is the only export; Google Sheets requires a later written change request.
 
 ## Fill in after completion
 - Repository URL:

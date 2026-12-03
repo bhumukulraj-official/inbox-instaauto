@@ -1,19 +1,22 @@
 # Scope and commercial plan — InstaAuto DM
 
-**Approved scope and budget.** Price: **₹26,500**. Scope changes need a written change request.
+**Proposed bounded pilot, pending client acceptance.** Price: **₹26,500**. Scope changes need a written change request. The original request remains in `internal-files/request.md`; this file records the recommended pilot boundary after the delivery review.
 
 ## Included pilot
-1. **F1:** Connect one approved Instagram business account.
-2. **F2:** Match a configured comment keyword.
-3. **F3:** Send one policy-permitted response/DM.
-4. **F4:** Collect explicit contact consent and export leads to Sheets.
 
-One business, one operator unless a requirement explicitly needs branch/staff/end-user roles; one production environment; only the connectors and limits stated above. Where SCOPE differs from the broad portfolio tagline, this bounded pilot governs the proposal.
+1. **F1:** One approved Instagram business account with required Meta permissions and verified webhook.
+2. **F2:** One configured comment-keyword match with duplicate-event protection.
+3. **F3:** One policy-permitted DM per eligible comment, gated by explicit consent, approved template, messaging window and rate limits, with provider status and blocked/retry evidence.
+4. **F4:** Consented lead storage in the app and CSV export of approved lead/contact/consent/source/DM fields with an export audit record.
+
+One business, one approved account, one keyword rule, one DM template and one production environment. CSV replaces the original Google Sheets export.
 
 ## Explicitly excluded / later phase
-Full sales CRM, bulk DMs, unsupported account types, conversion guarantee. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
+
+Google Sheets adapter, multi-account behavior, bulk DMs, full sales CRM, unsupported account types and conversion guarantees. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
 
 ## Provisional development allocation
+
 | Work package | Amount |
 |---|---:|
 | Brief, prototype and provider feasibility | ₹5,300 |
@@ -22,22 +25,25 @@ Full sales CRM, bulk DMs, unsupported account types, conversion guarantee. Also 
 | Deployment instructions and handover | ₹2,650 |
 | **Total** | **₹26,500** |
 
-Allocation is illustrative, not a committed invoice breakdown. Taxes, hosting, domains, AI usage, storage/video, SMS/WhatsApp, telephony, API subscriptions and payment transaction fees are **excluded provisionally and paid directly by the client**. Confirm tax-inclusive/exclusive treatment before issuing a quote. No recurring provider fee is implied to be included in this one-time budget.
+Allocation is illustrative, not a committed invoice breakdown. Taxes, hosting, domains, AI usage, storage/video, SMS/WhatsApp, telephony, API subscriptions and payment transaction fees are excluded provisionally and paid directly by the client. Confirm tax-inclusive/exclusive treatment before issuing a quote. No recurring provider fee is implied to be included in this one-time budget.
 
 ## Proposed delivery gates
+
 | Gate | Work / evidence | Client approval |
 |---|---|---|
-| M1 — scope feasibility | F1 inputs, sample data, access/permissions and provider sandbox success | Owner approves bounded scope and baseline fixtures |
-| M2 — reviewable pilot | Demonstrate F1–F4 and failure handling on staging | Owner reviews artifacts and requests in-scope corrections |
-| M3 — handover | Acceptance tests, repository/export, deployment instructions and restore evidence | Named signatory records final acceptance |
+| M1 — scope feasibility | Meta app/account/permissions, webhook, keyword/template, consent/window and CSV fields confirmed | Owner approves the bounded scope and baseline fixtures |
+| M2 — reviewable pilot | F1–F4 demonstrated on staging with denied permission, duplicate comment, missing consent, expired window, rate limit, failed DM and unauthorized export evidence | Owner reviews artifacts and requests in-scope corrections |
+| M3 — handover | Acceptance tests, repository/export, deployment instructions, backup/restore evidence and sanitized provider/lead/CSV records | Named signatory records final acceptance |
 
-Payment proposal (negotiable): 50% ₹13,250 upon accepted quote/agreement; 50% ₹13,250 upon agreed final review gate. Payment rows are separate from technical milestones. Never mark funds received from a user screenshot alone.
+Payment proposal (negotiable): 50% ₹13,250 on accepted quote/agreement; 50% ₹13,250 on the agreed final review gate. Payment rows are separate from technical milestones. Never mark funds received from a user screenshot alone.
 
 ## Changes, timing and dependencies
-No delivery date is promised without provider approval and samples. Estimate duration after M1. New connectors, extra roles/branches, larger batch sizes or previously excluded promises require written change request with revised price/date; do not absorb them into this budget. Revision count, warranty length, maintenance pricing, cancellation/refund rules and IP transfer terms remain open commercial decisions, not assumed free services.
+
+No delivery date is promised until M1 confirms Meta access/app review and samples. Estimate duration after M1. Google Sheets, extra accounts, bulk campaigns or previously excluded promises require a written change request with revised price/date. Revision count, warranty length, maintenance pricing, cancellation/refund rules and IP transfer terms remain open commercial decisions, not assumed free services.
 
 ## Go / no-go conditions
-- Meta messaging windows and permission limits are hard gates.
-- No scraping login credentials or unsolicited bulk messaging.
 
-If provider access is denied, stop and obtain approval for a manual/import fallback or re-quote; do not substitute unauthorized scraping, fabricated responses, fake paid transactions or an undocumented connector.
+- Meta messaging windows and permission limits are hard gates. No scraping login credentials or unsolicited bulk messaging.
+- No DM is marked sent without provider evidence; worker cannot override consent or policy.
+- Duplicate comment events and retries must not create duplicate DMs or leads.
+- CSV is the only export. Google Sheets requires a later written change request.

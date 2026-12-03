@@ -1,32 +1,36 @@
 # Testing and acceptance — InstaAuto DM
 
-Proposed plan; **no tests have been executed and no acceptance passed**.
+Status: **cases defined; execution not yet recorded**. Use an approved Instagram test account, synthetic commenters and Meta-approved test mode. Every case needs fixture, environment, provider mode, result, timestamp, reviewer and sanitized evidence.
 
-## Feature traceability
-| Test / requirement | Scenario | Expected evidence |
-|---|---|---|
-| AT-01 / F1 | Connect one approved Instagram business account | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-02 / F2 | Match a configured comment keyword | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-03 / F3 | Send one policy-permitted response/DM | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-04 / F4 | Collect explicit contact consent and export leads to Sheets | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
+## Feature acceptance cases
 
-## Domain-specific review
-- Verify the exact sequence `received → matched → policy_checked → sent_or_blocked → lead_saved` on approved fixtures, including a rejected/failed branch; record actual transition guards in implementation tests.
-- Validate the entity relationships in ARCHITECTURE.md: deleting or editing one comment cannot corrupt related lead records; archived records follow the agreed retention policy.
-- Review each product-specific constraint below with a named business owner, not only a developer:
-- Meta messaging windows and permission limits are hard gates.
-- No scraping login credentials or unsolicited bulk messaging.
+| ID | Feature | Pass case | Fail case |
+|---|---|---|---|
+| IG-F1-P / IG-F1-F | Connect approved account | **Pass:** the approved business account authorizes with the required permissions and webhook subscription; account ID/status is stored. | **Fail:** personal/unsupported account, denied permission, expired token or failed subscription leaves the account inactive with sanitized retry guidance; worker cannot connect; cross-business access is denied. |
+| IG-F2-P / IG-F2-F | Match comment keyword | **Pass:** a verified comment matching the configured rule is recorded once with the rule ID; a non-match ends as unmatched. | **Fail:** invalid signature, cross-account event, malformed comment or duplicate event is rejected/deduplicated and sends no DM; commenter cannot change the keyword. |
+| IG-F3-P / IG-F3-F | Send policy-permitted DM | **Pass:** a matched comment with consent, approved template and open messaging window sends one DM and stores provider ID/status. | **Fail:** missing consent, expired window, denied permission, rate limit or timeout produces a visible blocked/retry state and no false sent status; retry does not duplicate; worker cannot override policy. |
+| IG-F4-P / IG-F4-F | Store lead/export CSV | **Pass:** a consented lead is stored and exported with approved contact/consent/source/DM fields and an export audit record. | **Fail:** no consent means no contact storage/export; empty export is a true empty state; export failure is retryable and leaves leads unchanged; commenter/worker/cross-business export is denied; formula cells are escaped. |
 
-## Automated checks before release
-- Unit: validation boundaries, state guards, deterministic totals/rules and timezone-sensitive dates. Financial units must survive save/read/export without a 100x error.
-- Integration: DB constraints, provider sandbox request/response mapping, denied OAuth scope, timeout/rate limit and expired credentials. No mock-only “production ready” claim.
-- Retry/concurrency: resend one input/event twice, crash after persistence and retry, then prove no duplicate irreversible action. Test concurrent requests to a scarce slot/stock/ticket when applicable.
-- Access control: anonymous user denied on private routes; user A cannot read/update user B objects; operator access cannot disclose secrets. Worker-only configuration permissions tested instead of irrelevant signup tests.
-- Abuse: oversize/malformed upload, injected HTML/script, prompt injection for AI paths, invalid webhook signature and unsafe URLs where those surfaces exist.
-- End-to-end: approved fixture through F1–F4 to final visible artifact/history; UI loading/empty/error/retry states and keyboard/mobile checks where UI exists.
+## State, provider and policy checks
 
-## Operational acceptance
-Deploy staging, run smoke test, restore backup into isolated storage/database and verify one representative record/artifact. Validate error notifications without posting private data. Record tested provider sandbox versus production clearly, with consent for any production test transaction.
+- Verify every transition in `PILOT_SPEC.md` §"State and action rules", including unmatched, blocked/no-consent, retry and lead-saved paths.
+- Replay each comment/provider event twice and confirm one comment/DM/lead effect; verify raw-body signature handling and persist-before-acknowledge.
+- Simulate provider timeout after acceptance and retry with the same idempotency key; confirm no duplicate DM.
+- Verify messaging-window boundary, rate limit and template/permission denial produce blocked/retry evidence and no provider success claim.
+
+## Security and operational checks
+
+- Commenter cannot access configuration, other leads or exports; worker cannot override consent/policy; operator cannot access another business's account/leads.
+- Logs/exports exclude tokens, raw provider payloads and unapproved contact fields; consent evidence and retention are verified.
+- Staging smoke, backup restore and one representative comment/DM/lead/export verification are recorded before M3. Sandbox/test versus live evidence is labelled.
 
 ## Release gate / evidence register
-No unresolved critical/high security or data-loss defects; business owner approves F1–F4 and exclusions. Record test ID, fixture, environment, result, timestamp, sanitized screenshot/log and reviewer in the actual handover. All current results are **NOT RUN**. Numeric load/accuracy targets require agreed representative samples; no benchmark is invented here.
+
+No unresolved critical/high security, unsolicited-send, duplicate-send or data-loss defect is accepted. The business owner approves F1–F4, Meta mode, template/consent policy and exclusions. All current results are **NOT RUN**.
+
+| Evidence item | Required record |
+|---|---|
+| Test execution | Test ID, fixture ID, environment, provider mode, result, timestamp and reviewer |
+| Policy evidence | Comment/rule ID, consent/window/policy result and blocked reason where applicable |
+| Provider/lead evidence | Sanitized provider status, retry/idempotency result, lead ID and CSV/export audit |
+| Handover | Accepted limitations, token/retention owner and client signatory |
